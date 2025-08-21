@@ -1,0 +1,12 @@
+{
+  "name": "telegrambot",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "vercel dev"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "description": ""
+}

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Telegram Group Chat</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{font-family:Arial,sans-serif;max-width:700px;margin:20px auto;padding:0 10px;}
+#messages{border:1px solid #ddd;border-radius:8px;padding:12px;max-height:400px;overflow-y:auto;}
+.top{display:flex;gap:8px;margin-bottom:12px;}
+input{flex:1;padding:10px;border:1px solid #ccc;border-radius:8px;}
+button{padding:10px 14px;border:0;border-radius:8px;cursor:pointer;}
+.row{margin:6px 0;}
+</style>
+</head>
+<body>
+<h1>Telegram Group Chat</h1>
+
+<div class="top">
+<input id="msg" placeholder="Type a message…">
+<button id="sendBtn">Send</button>
+</div>
+
+<h2>Live Messages</h2>
+<div id="messages"></div>
+
+<script>
+const sendBtn = document.getElementById("sendBtn");
+sendBtn.addEventListener("click", async ()=>{
+  const msgInput = document.getElementById("msg");
+  const text = msgInput.value.trim();
+  if(!text) return alert("Type a message");
+  try{
+    const res = await fetch("/api/sendMessage",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({message:text})
+    });
+    const data = await res.json();
+    if(!data.success) throw new Error(data.error||"Send failed");
+    msgInput.value="";
+  }catch(e){alert(e.message);}
+});
+
+function render(list){
+  const box = document.getElementById("messages");
+  box.innerHTML=(list||[]).map(m=>`<div class="row"><strong>${m.user}:</strong> ${m.text}</div>`).join("");
+  box.scrollTop = box.scrollHeight;
+}
+
+async function fetchMessages(){
+  try{
+    const res = await fetch("/api/webhook",{cache:"no-store"});
+    const data = await res.json();
+    render(data.messages);
+  }catch(e){console.error("Fetch messages failed:",e);}
+}
+
+setInterval(fetchMessages,2000);
+fetchMessages();
+</script>
+</body>
+</html>
